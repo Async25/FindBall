@@ -3,40 +3,92 @@
 #include <string>
 #include <vector>
 
-#define kernel_9                cv::getStructuringElement(cv::MORPH_RECT, cv::Size(9, 9))
-#define kernel_7                cv::getStructuringElement(cv::MORPH_RECT, cv::Size(7, 7))
-#define kernel_5                cv::getStructuringElement(cv::MORPH_RECT, cv::Size(5, 5))
-#define kernel_3                cv::getStructuringElement(cv::MORPH_RECT, cv::Size(3, 3))
-#define gauss_blur_size         cv::Size(7, 7)
-#define hsv_low                 cv::Scalar(23, 43, 45)
-#define hsv_high                cv::Scalar(99, 255, 255)
+#define KERNEL9                 cv::getStructuringElement(cv::MORPH_RECT, cv::Size(9, 9))
+#define KERNEL7                 cv::getStructuringElement(cv::MORPH_RECT, cv::Size(7, 7))
+#define KERNEL5                 cv::getStructuringElement(cv::MORPH_RECT, cv::Size(5, 5))
+#define KERNEL3                 cv::getStructuringElement(cv::MORPH_RECT, cv::Size(3, 3))
+#define BLUR_SIZE               cv::Size(7, 7)
+#define HAV_LOW                 cv::Scalar(23, 43, 45)
+#define HSV_HIGH                cv::Scalar(99, 255, 255)
 
 int main(void)
 {
     int Count;
     std::vector<std::vector<cv::Point>> contours;
     std::vector<cv::Vec4i> hierarchy;
+    std::vector<std::vector<cv::Point>> fliter_contours;
+    std::vector<cv::RotatedRect>rotate_rect;
+    double AreaMax=100000, AreaMin=1;
 
     for (Count=1 ; Count<=5 ; Count++)
     {
-        cv::Mat img, gauss_blur, gray, hsv, hsv_green, lap, edge, erode, dilation, diff, result, img_result;
+        switch (Count)                          
+        {
+            case 1:
+                AreaMax = 38000.0;
+                AreaMin = 16000.0;
+                break;
+            case 2:
+                AreaMax = 20000.0;
+                AreaMin = 7000.0;
+                break;
+            case 3:
+                AreaMax = 18000.0;
+                AreaMin = 5000.0;
+                break;
+            case 4:
+                /* TODO */
+                break;
+            case 5:
+                /* TODO */
+                break;
+        }
+
+        cv::Mat img, blur, gray, hsv, hsv_green, lap, edge, erode, dilation, diff, result, img_result;
         img = cv::imread(std::string(PROJECT_DIR) + "/Picture/" + std::to_string(Count) + ".jpg");
         img.copyTo(img_result);
 
-        cv::GaussianBlur(img, gauss_blur, gauss_blur_size, 20, 20);
-        cv::cvtColor(gauss_blur, gray, cv::COLOR_BGR2GRAY);
-        cv::cvtColor(gauss_blur, hsv, cv::COLOR_BGR2HSV);
-        cv::inRange(hsv, hsv_low, hsv_high, hsv_green);
+        //cv::GaussianBlur(img, blur, BLUR_SIZE, 20, 20);
+        //cv::bilateralFilter(img, blur, 5, 20, 20);
+        cv::blur(img, blur, BLUR_SIZE);
+        cv::cvtColor(blur, gray, cv::COLOR_BGR2GRAY);
+        cv::cvtColor(blur, hsv, cv::COLOR_BGR2HSV);
+        cv::inRange(hsv, HAV_LOW, HSV_HIGH, hsv_green);
         cv::Laplacian(gray, lap, -1, 5);
         cv::threshold(lap, edge, 60, 255, cv::THRESH_BINARY);
-        cv::dilate(edge, dilation, kernel_5, cv::Point(-1, -1), 1);
+        cv::dilate(edge, dilation, KERNEL5, cv::Point(-1, -1), 1);
+        //cv::erode(edge, dilation, KERNEL3, cv::Point(-1, -1), 1);
         diff = hsv_green - dilation;
-        cv::erode(diff, result, kernel_5, cv::Point(-1, -1), 1);
+        result = diff;
+        //cv::erode(diff, result, KERNEL3, cv::Point(-1, -1), 1);
+        cv::morphologyEx(diff, result, cv::MORPH_OPEN, KERNEL5);
 
         cv::findContours(result, contours, hierarchy, cv::RETR_EXTERNAL, cv::CHAIN_APPROX_NONE, cv::Point());
-        for (int i = 0; i < contours.size(); i++)
+        for (int m=0 ; m<contours.size() ; m++)
         {
-            cv::drawContours(img_result, contours, i, cv::Scalar(0, 0, 255), 4, 8);
+            if (cv::contourArea(contours[m])<AreaMax && cv::contourArea(contours[m])>AreaMin)
+            {
+                fliter_contours.push_back(contours[m]);
+            }
+        }
+
+        for (int n=0 ; n<fliter_contours.size() ; n++)
+        {
+            //cv::RotatedRect Temp = cv::fitEllipse(fliter_contours[n]);
+            cv::RotatedRect Temp = cv::minAreaRect(fliter_contours[n]);
+            double Proportion = Temp.size.height<Temp.size.width ? Temp.size.width/Temp.size.height : Temp.size.height/Temp.size.width;
+            if (Proportion > 2.4) continue;
+            else if (Proportion <= 1.4)
+            {
+                rotate_rect.push_back(Temp);
+                cv::ellipse(img_result, rotate_rect.back(), cv::Scalar(0, 0, 255), 2); 
+            }
+            else if (Proportion > 1.4)
+            {
+                rotate_rect.push_back(Temp);
+                cv::ellipse(img_result, rotate_rect.back(), cv::Scalar(0, 0, 255), 2); 
+            }
+            
         }
 
         cv::imwrite(std::string(PROJECT_DIR) + "/test/" + std::to_string(Count) + "hsv_green" + ".jpg", hsv_green);
@@ -46,6 +98,11 @@ int main(void)
         cv::imwrite(std::string(PROJECT_DIR) + "/test/" + std::to_string(Count) + "diff" + ".jpg", diff);
         cv::imwrite(std::string(PROJECT_DIR) + "/result/" + std::to_string(Count) + "result" + ".jpg", result);
         cv::imwrite(std::string(PROJECT_DIR) + "/result/" + std::to_string(Count) + "img_result" + ".jpg", img_result);
+
+        contours.clear();
+        hierarchy.clear();
+        fliter_contours.clear();
+        rotate_rect.clear();
     }
 
     return 0;
