@@ -6,5 +6,5 @@ CXX_DEFINES = -DPROJECT_DIR=\"/home/async25/Desktop/FindBall\"
 
 CXX_INCLUDES = -isystem /usr/local/include/opencv4
 
-CXX_FLAGS = 
+CXX_FLAGS = -g
 
