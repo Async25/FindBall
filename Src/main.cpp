@@ -87,13 +87,13 @@ cv::Mat Img2Result(cv::Mat img, uint8_t Count)
                 canny_high = 22;
                 break;
         case 5:
-                HAV_LOW = cv::Scalar(29, 80, 120);
-                HSV_HIGH = cv::Scalar(60, 180, 185);
+                HAV_LOW = cv::Scalar(14, 35, 55);
+                HSV_HIGH = cv::Scalar(50, 180, 255);
                 SIZE = SIZE7x7;
                 KERNEL1 = KERNEL5x5;
                 KERNEL2 = KERNEL7x7;
-                canny_low = 7;
-                canny_high = 22;
+                canny_low = 13;
+                canny_high = 39;
     }
 
     cv::blur(img, blur, SIZE);
@@ -139,7 +139,8 @@ std::vector<std::vector<cv::Point>> Result2Contours(cv::Mat result, uint8_t Coun
             AreaMin = 5000.0;
             break;
         case 5:
-            /* TODO */
+            AreaMax = 14000.0;
+            AreaMin = 2000.0;
             break;
     }
 
