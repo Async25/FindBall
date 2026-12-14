@@ -49,19 +49,29 @@ cv::Mat Img2Result(cv::Mat img, uint8_t Count)
     switch (Count)
     {
         case 1:
-                HAV_LOW = cv::Scalar(18, 43, 45);
+                HAV_LOW = cv::Scalar(22, 43, 45);
                 HSV_HIGH = cv::Scalar(99, 255, 255);
                 SIZE = SIZE7x7;
                 KERNEL1 = cv::getStructuringElement(cv::MORPH_RECT, cv::Size(5, 5));
                 KERNEL2 = cv::getStructuringElement(cv::MORPH_RECT, cv::Size(7, 7));
                 break;
-
         case 2:
+                HAV_LOW = cv::Scalar(26, 43, 45);
+                HSV_HIGH = cv::Scalar(99, 255, 255);
+                SIZE = SIZE7x7;
+                KERNEL1 = cv::getStructuringElement(cv::MORPH_RECT, cv::Size(9, 9));
+                KERNEL2 = cv::getStructuringElement(cv::MORPH_RECT, cv::Size(7, 7));
+                break;
         case 3:
+                HAV_LOW = cv::Scalar(29, 60, 45);
+                HSV_HIGH = cv::Scalar(99, 255, 200);
+                SIZE = SIZE7x7;
+                KERNEL1 = cv::getStructuringElement(cv::MORPH_RECT, cv::Size(3, 3));
+                KERNEL2 = cv::getStructuringElement(cv::MORPH_RECT, cv::Size(7, 7));
+                break;
         case 4:
         case 5:
-                
-                return result;    
+                return cv::Mat(); 
     }
 
     cv::blur(img, blur, SIZE);
@@ -80,7 +90,7 @@ cv::Mat Img2Result(cv::Mat img, uint8_t Count)
     cv::imwrite(std::string(PROJECT_DIR) + "/test/" + std::to_string(Count) + "做差" + ".jpg", diff);
     cv::imwrite(std::string(PROJECT_DIR) + "/result/" + std::to_string(Count) + "做差结果" + ".jpg", result);
 
-    return cv::Mat();
+    return result; 
 }
 
 std::vector<std::vector<cv::Point>> Result2Contours(cv::Mat result, uint8_t Count)
@@ -100,8 +110,8 @@ std::vector<std::vector<cv::Point>> Result2Contours(cv::Mat result, uint8_t Coun
             AreaMin = 7000.0;
             break;
         case 3:
-            AreaMax = 16000.0;
-            AreaMin = 5000.0;
+            AreaMax = 18000.0;
+            AreaMin = 7000.0;
             break;
         case 4:
             /* TODO */
