@@ -3,151 +3,187 @@
 #include <string>
 #include <vector>
 
-#define KERNEL9                 cv::getStructuringElement(cv::MORPH_RECT, cv::Size(9, 9))
-#define KERNEL7                 cv::getStructuringElement(cv::MORPH_RECT, cv::Size(7, 7))
-#define KERNEL5                 cv::getStructuringElement(cv::MORPH_RECT, cv::Size(5, 5))
-#define KERNEL3                 cv::getStructuringElement(cv::MORPH_RECT, cv::Size(3, 3))
-#define BLUR_SIZE               cv::Size(7, 7)
-#define HAV_LOW                 cv::Scalar(23, 43, 45)
-#define HSV_HIGH                cv::Scalar(99, 255, 255)
+#define KERNEL9x9                 cv::getStructuringElement(cv::MORPH_RECT, cv::Size(9, 9))
+#define KERNEL7x7                 cv::getStructuringElement(cv::MORPH_RECT, cv::Size(7, 7))
+#define KERNEL5x5                 cv::getStructuringElement(cv::MORPH_RECT, cv::Size(5, 5))
+#define KERNEL3x3                 cv::getStructuringElement(cv::MORPH_RECT, cv::Size(3, 3))
+#define SIZE9x9                   cv::Size(9, 9)
+#define SIZE7x7                   cv::Size(7, 7)
+#define SIZE5x5                   cv::Size(5, 5)
+#define SIZE3x3                   cv::Size(3, 3)
 
-cv::Mat Img2Result(cv::Mat img, int Count);
+cv::Mat Img2Result(cv::Mat img, uint8_t Count);
+std::vector<std::vector<cv::Point>> Result2Contours(cv::Mat result, uint8_t Count);
+void Contours2Ball(cv::Mat img_result, std::vector<std::vector<cv::Point>> fliter_contours, uint8_t Count);
 
 int main(void)
 {
-    int Count;
+    uint8_t Count;
     std::vector<std::vector<cv::Point>> contours;
-    std::vector<cv::Vec4i> hierarchy;
-    std::vector<std::vector<cv::Point>> fliter_contours;
-    double AreaMax=100000, AreaMin=1;
 
     for (Count=1 ; Count<=5 ; Count++)
     {
-        switch (Count)                          
-        {
-            case 1:
-                AreaMax = 38000.0;
-                AreaMin = 16000.0;
-                break;
-            case 2:
-                AreaMax = 20000.0;
-                AreaMin = 7000.0;
-                break;
-            case 3:
-                AreaMax = 18000.0;
-                AreaMin = 5000.0;
-                break;
-            case 4:
-                /* TODO */
-                break;
-            case 5:
-                /* TODO */
-                break;
-        }
-
         cv::Mat img, result, img_result;
         img = cv::imread(std::string(PROJECT_DIR) + "/Picture/" + std::to_string(Count) + ".jpg");
         img.copyTo(img_result);
 
         result = Img2Result(img, Count);
-
-        cv::findContours(result, contours, hierarchy, cv::RETR_EXTERNAL, cv::CHAIN_APPROX_NONE, cv::Point());
-        for (int m=0 ; m<contours.size() ; m++)
-        {
-            if (cv::contourArea(contours[m])<AreaMax && cv::contourArea(contours[m])>AreaMin)
-            {
-                fliter_contours.push_back(contours[m]);
-            }
-        }
-
-        for (int n=0 ; n<fliter_contours.size() ; n++)
-        {
-            cv::Point2f pts[6];
-            cv::RotatedRect Temp = cv::minAreaRect(fliter_contours[n]);
-            Temp.points(pts);
-            double proportion = Temp.size.height<Temp.size.width ? 
-                                Temp.size.width/Temp.size.height : Temp.size.height/Temp.size.width;
-
-            if (proportion > 2.4) continue;
-
-            else if (proportion <= 1.4)
-            {
-                
-                for (int i=0 ; i<4 ; i++)
-                {
-                   cv::line(img_result, pts[i], pts[(i+1)%4], cv::Scalar(0, 0, 255), 2); 
-                }
-            }
-
-            else if (proportion > 1.4)
-            {
-                if (Temp.size.height > Temp.size.width)
-                {
-                    pts[4] = pts[1];
-                    pts[5] = pts[2];
-                    pts[1] = (pts[0] + pts[4]) / 2;
-                    pts[2] = (pts[3] + pts[5]) / 2;
-                    
-                    cv::line(img_result, pts[0], pts[4], cv::Scalar(0, 0, 255), 2); 
-                    cv::line(img_result, pts[4], pts[5], cv::Scalar(0, 0, 255), 2); 
-                    cv::line(img_result, pts[5], pts[3], cv::Scalar(0, 0, 255), 2);
-                    cv::line(img_result, pts[3], pts[0], cv::Scalar(0, 0, 255), 2);
-                    cv::line(img_result, pts[1], pts[2], cv::Scalar(0, 0, 255), 2); 
-                }
-
-                else
-                {
-                    pts[4] = pts[2];
-                    pts[5] = pts[3];
-                    pts[2] = (pts[1] + pts[4]) / 2;
-                    pts[3] = (pts[0] + pts[5]) / 2;
-                    
-                    cv::line(img_result, pts[0], pts[1], cv::Scalar(0, 0, 255), 2); 
-                    cv::line(img_result, pts[1], pts[4], cv::Scalar(0, 0, 255), 2); 
-                    cv::line(img_result, pts[4], pts[5], cv::Scalar(0, 0, 255), 2);
-                    cv::line(img_result, pts[5], pts[0], cv::Scalar(0, 0, 255), 2);
-                    cv::line(img_result, pts[2], pts[3], cv::Scalar(0, 0, 255), 2); 
-                }
-
-            }
-            
-        }
+        contours = Result2Contours(result, Count);
+        Contours2Ball(img_result, contours, Count);
         
-        cv::imwrite(std::string(PROJECT_DIR) + "/result/" + std::to_string(Count) + "result" + ".jpg", result);
-        cv::imwrite(std::string(PROJECT_DIR) + "/result/" + std::to_string(Count) + "img_result" + ".jpg", img_result);
-
-        contours.clear();
-        hierarchy.clear();
-        fliter_contours.clear();
     }
 
     return 0;
 }
 
-cv::Mat Img2Result(cv::Mat img, int Count)
+cv::Mat Img2Result(cv::Mat img, uint8_t Count)
 {
-    cv::Mat blur, gray, hsv, hsv_green, lap, edge, erode, dilation, diff, result;
+    cv::Mat blur, gray, hsv, hsv_green, canny, erode, dilation, diff, result;
 
-    //cv::GaussianBlur(img, blur, BLUR_SIZE, 20, 20);
-    //cv::bilateralFilter(img, blur, 5, 20, 20);
-    cv::blur(img, blur, BLUR_SIZE);
+    auto HAV_LOW = cv::Scalar(0, 0, 0);
+    auto HSV_HIGH = cv::Scalar(255, 255, 255);
+    auto SIZE = SIZE3x3;
+    auto KERNEL1 = cv::getStructuringElement(cv::MORPH_RECT, cv::Size(3, 3));
+    auto KERNEL2 = cv::getStructuringElement(cv::MORPH_RECT, cv::Size(3, 3));
+
+    switch (Count)
+    {
+        case 1:
+                HAV_LOW = cv::Scalar(18, 43, 45);
+                HSV_HIGH = cv::Scalar(99, 255, 255);
+                SIZE = SIZE7x7;
+                KERNEL1 = cv::getStructuringElement(cv::MORPH_RECT, cv::Size(5, 5));
+                KERNEL2 = cv::getStructuringElement(cv::MORPH_RECT, cv::Size(7, 7));
+                break;
+
+        case 2:
+        case 3:
+        case 4:
+        case 5:
+                
+                return result;    
+    }
+
+    cv::blur(img, blur, SIZE);
     cv::cvtColor(blur, gray, cv::COLOR_BGR2GRAY);
     cv::cvtColor(blur, hsv, cv::COLOR_BGR2HSV);
     cv::inRange(hsv, HAV_LOW, HSV_HIGH, hsv_green);
-    cv::Laplacian(gray, lap, -1, 5);
-    cv::threshold(lap, edge, 60, 255, cv::THRESH_BINARY);
-    cv::dilate(edge, dilation, KERNEL5, cv::Point(-1, -1), 1);
-    //cv::erode(edge, dilation, KERNEL3, cv::Point(-1, -1), 1);
+    cv::Canny(gray, canny, 12, 30, 3);
+    cv::dilate(canny, dilation, KERNEL1, cv::Point(-1, -1), 1);
     diff = hsv_green - dilation;
     result = diff;
-    //cv::erode(diff, result, KERNEL3, cv::Point(-1, -1), 1);
-    cv::morphologyEx(diff, result, cv::MORPH_OPEN, KERNEL5);
+    cv::morphologyEx(diff, result, cv::MORPH_OPEN, KERNEL2);
 
-    cv::imwrite(std::string(PROJECT_DIR) + "/test/" + std::to_string(Count) + "hsv_green" + ".jpg", hsv_green);
-    cv::imwrite(std::string(PROJECT_DIR) + "/test/" + std::to_string(Count) + "lap" + ".jpg", lap);
-    cv::imwrite(std::string(PROJECT_DIR) + "/test/" + std::to_string(Count) + "dilation" + ".jpg", dilation);
-    cv::imwrite(std::string(PROJECT_DIR) + "/test/" + std::to_string(Count) + "edge" + ".jpg", edge);
-    cv::imwrite(std::string(PROJECT_DIR) + "/test/" + std::to_string(Count) + "diff" + ".jpg", diff);
+    cv::imwrite(std::string(PROJECT_DIR) + "/test/" + std::to_string(Count) + "hsv过滤" + ".jpg", hsv_green);
+    cv::imwrite(std::string(PROJECT_DIR) + "/test/" + std::to_string(Count) + "canny边缘" + ".jpg", canny);
+    cv::imwrite(std::string(PROJECT_DIR) + "/test/" + std::to_string(Count) + "边缘膨胀" + ".jpg", dilation);
+    cv::imwrite(std::string(PROJECT_DIR) + "/test/" + std::to_string(Count) + "做差" + ".jpg", diff);
+    cv::imwrite(std::string(PROJECT_DIR) + "/result/" + std::to_string(Count) + "做差结果" + ".jpg", result);
 
-    return result;
+    return cv::Mat();
+}
+
+std::vector<std::vector<cv::Point>> Result2Contours(cv::Mat result, uint8_t Count)
+{
+    double AreaMax=100000, AreaMin=1;
+    std::vector<std::vector<cv::Point>> contours;
+    std::vector<std::vector<cv::Point>> fliter_contours;
+
+    switch (Count)                          
+    {
+        case 1:
+            AreaMax = 40000.0;
+            AreaMin = 16000.0;
+            break;
+        case 2:
+            AreaMax = 22000.0;
+            AreaMin = 7000.0;
+            break;
+        case 3:
+            AreaMax = 16000.0;
+            AreaMin = 5000.0;
+            break;
+        case 4:
+            /* TODO */
+            break;
+        case 5:
+            /* TODO */
+            break;
+    }
+
+    cv::findContours(result, contours, cv::RETR_EXTERNAL, cv::CHAIN_APPROX_NONE, cv::Point());
+    for (int m=0 ; m<contours.size() ; m++)
+    {
+        if (cv::contourArea(contours[m])<AreaMax && cv::contourArea(contours[m])>AreaMin)
+        {
+                fliter_contours.push_back(contours[m]);
+        }
+    }
+
+    return fliter_contours;
+}
+
+void Contours2Ball(cv::Mat img_result, std::vector<std::vector<cv::Point>> fliter_contours, uint8_t Count)
+{
+    uint8_t BallCount = 0;
+
+    for (int n=0 ; n<fliter_contours.size() ; n++)
+    {
+        cv::Point2f pts[6];
+        cv::RotatedRect Temp = cv::minAreaRect(fliter_contours[n]);
+        Temp.points(pts);
+        double proportion = Temp.size.height<Temp.size.width ? 
+                            Temp.size.width/Temp.size.height : Temp.size.height/Temp.size.width;
+
+        if (proportion > 2.4) continue;
+
+        else if (proportion <= 1.4)
+        {
+            BallCount += 1;
+
+            for (int i=0 ; i<4 ; i++)
+            {
+                cv::line(img_result, pts[i], pts[(i+1)%4], cv::Scalar(0, 0, 255), 2); 
+            }
+        }
+
+        else if (proportion > 1.4)
+        {
+            BallCount += 2;
+
+            if (Temp.size.height > Temp.size.width)
+            {
+                pts[4] = pts[1];
+                pts[5] = pts[2];
+                pts[1] = (pts[0] + pts[4]) / 2;
+                pts[2] = (pts[3] + pts[5]) / 2;
+                    
+                cv::line(img_result, pts[0], pts[4], cv::Scalar(0, 0, 255), 2); 
+                cv::line(img_result, pts[4], pts[5], cv::Scalar(0, 0, 255), 2); 
+                cv::line(img_result, pts[5], pts[3], cv::Scalar(0, 0, 255), 2);
+                cv::line(img_result, pts[3], pts[0], cv::Scalar(0, 0, 255), 2);
+                cv::line(img_result, pts[1], pts[2], cv::Scalar(0, 0, 255), 2); 
+            }
+
+            else
+            {
+                pts[4] = pts[2];
+                pts[5] = pts[3];
+                pts[2] = (pts[1] + pts[4]) / 2;
+                pts[3] = (pts[0] + pts[5]) / 2;
+                    
+                cv::line(img_result, pts[0], pts[1], cv::Scalar(0, 0, 255), 2); 
+                cv::line(img_result, pts[1], pts[4], cv::Scalar(0, 0, 255), 2); 
+                cv::line(img_result, pts[4], pts[5], cv::Scalar(0, 0, 255), 2);
+                cv::line(img_result, pts[5], pts[0], cv::Scalar(0, 0, 255), 2);
+                cv::line(img_result, pts[2], pts[3], cv::Scalar(0, 0, 255), 2); 
+            }
+
+        }
+            
+    }
+        
+    cv::putText(img_result, "Ball Count:" + std::to_string(BallCount), cv::Point(50, 150), 0, 5, cv::Scalar(0, 0, 255), 4);
+    cv::imwrite(std::string(PROJECT_DIR) + "/result/" + std::to_string(Count) + "计数结果" + ".jpg", img_result);
+
 }
