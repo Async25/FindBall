@@ -43,8 +43,10 @@ cv::Mat Img2Result(cv::Mat img, uint8_t Count)
     auto HAV_LOW = cv::Scalar(0, 0, 0);
     auto HSV_HIGH = cv::Scalar(255, 255, 255);
     auto SIZE = SIZE3x3;
-    auto KERNEL1 = cv::getStructuringElement(cv::MORPH_RECT, cv::Size(3, 3));
-    auto KERNEL2 = cv::getStructuringElement(cv::MORPH_RECT, cv::Size(3, 3));
+    auto KERNEL1 = KERNEL3x3;
+    auto KERNEL2 = KERNEL3x3;
+    auto canny_low = 10;
+    auto canny_high = 30;
 
     switch (Count)
     {
@@ -52,36 +54,55 @@ cv::Mat Img2Result(cv::Mat img, uint8_t Count)
                 HAV_LOW = cv::Scalar(22, 43, 45);
                 HSV_HIGH = cv::Scalar(99, 255, 255);
                 SIZE = SIZE7x7;
-                KERNEL1 = cv::getStructuringElement(cv::MORPH_RECT, cv::Size(5, 5));
-                KERNEL2 = cv::getStructuringElement(cv::MORPH_RECT, cv::Size(7, 7));
+                KERNEL1 = KERNEL5x5;
+                KERNEL2 = KERNEL7x7;
+                canny_low = 12;
+                canny_high = 30;
                 break;
         case 2:
                 HAV_LOW = cv::Scalar(26, 43, 45);
                 HSV_HIGH = cv::Scalar(99, 255, 255);
                 SIZE = SIZE7x7;
-                KERNEL1 = cv::getStructuringElement(cv::MORPH_RECT, cv::Size(9, 9));
-                KERNEL2 = cv::getStructuringElement(cv::MORPH_RECT, cv::Size(7, 7));
+                KERNEL1 = KERNEL9x9;
+                KERNEL2 = KERNEL7x7;
+                canny_low = 12;
+                canny_high = 30;
                 break;
         case 3:
                 HAV_LOW = cv::Scalar(29, 60, 45);
                 HSV_HIGH = cv::Scalar(99, 255, 200);
                 SIZE = SIZE7x7;
-                KERNEL1 = cv::getStructuringElement(cv::MORPH_RECT, cv::Size(3, 3));
-                KERNEL2 = cv::getStructuringElement(cv::MORPH_RECT, cv::Size(7, 7));
+                KERNEL1 = KERNEL3x3;
+                KERNEL2 = KERNEL7x7;
+                canny_low = 12;
+                canny_high = 30;
                 break;
         case 4:
+                HAV_LOW = cv::Scalar(29, 80, 120);
+                HSV_HIGH = cv::Scalar(60, 180, 185);
+                SIZE = SIZE7x7;
+                KERNEL1 = KERNEL5x5;
+                KERNEL2 = KERNEL7x7;
+                canny_low = 7;
+                canny_high = 22;
+                break;
         case 5:
-                return cv::Mat(); 
+                HAV_LOW = cv::Scalar(29, 80, 120);
+                HSV_HIGH = cv::Scalar(60, 180, 185);
+                SIZE = SIZE7x7;
+                KERNEL1 = KERNEL5x5;
+                KERNEL2 = KERNEL7x7;
+                canny_low = 7;
+                canny_high = 22;
     }
 
     cv::blur(img, blur, SIZE);
     cv::cvtColor(blur, gray, cv::COLOR_BGR2GRAY);
     cv::cvtColor(blur, hsv, cv::COLOR_BGR2HSV);
     cv::inRange(hsv, HAV_LOW, HSV_HIGH, hsv_green);
-    cv::Canny(gray, canny, 12, 30, 3);
+    cv::Canny(gray, canny, canny_low, canny_high, 3);
     cv::dilate(canny, dilation, KERNEL1, cv::Point(-1, -1), 1);
     diff = hsv_green - dilation;
-    result = diff;
     cv::morphologyEx(diff, result, cv::MORPH_OPEN, KERNEL2);
 
     cv::imwrite(std::string(PROJECT_DIR) + "/test/" + std::to_string(Count) + "hsv过滤" + ".jpg", hsv_green);
@@ -114,7 +135,8 @@ std::vector<std::vector<cv::Point>> Result2Contours(cv::Mat result, uint8_t Coun
             AreaMin = 7000.0;
             break;
         case 4:
-            /* TODO */
+            AreaMax = 16000.0;
+            AreaMin = 5000.0;
             break;
         case 5:
             /* TODO */
