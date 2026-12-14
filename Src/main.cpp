@@ -103,13 +103,13 @@ cv::Mat Img2Result(cv::Mat img, uint8_t Count)
     cv::Canny(gray, canny, canny_low, canny_high, 3);
     cv::dilate(canny, dilation, KERNEL1, cv::Point(-1, -1), 1);
     diff = hsv_green - dilation;
-    cv::morphologyEx(diff, result, cv::MORPH_OPEN, KERNEL2);
+    cv::morphologyEx(diff, result, cv::MORPH_OPEN, KERNEL3x3);
 
     cv::imwrite(std::string(PROJECT_DIR) + "/test/" + std::to_string(Count) + "hsv过滤" + ".jpg", hsv_green);
     cv::imwrite(std::string(PROJECT_DIR) + "/test/" + std::to_string(Count) + "canny边缘" + ".jpg", canny);
     cv::imwrite(std::string(PROJECT_DIR) + "/test/" + std::to_string(Count) + "边缘膨胀" + ".jpg", dilation);
     cv::imwrite(std::string(PROJECT_DIR) + "/test/" + std::to_string(Count) + "做差" + ".jpg", diff);
-    cv::imwrite(std::string(PROJECT_DIR) + "/result/" + std::to_string(Count) + "做差结果" + ".jpg", result);
+    cv::imwrite(std::string(PROJECT_DIR) + "/test/" + std::to_string(Count) + "做差结果" + ".jpg", result);
 
     return result; 
 }
@@ -176,7 +176,7 @@ void Contours2Ball(cv::Mat img_result, std::vector<std::vector<cv::Point>> flite
 
             for (int i=0 ; i<4 ; i++)
             {
-                cv::line(img_result, pts[i], pts[(i+1)%4], cv::Scalar(0, 0, 255), 2); 
+                cv::line(img_result, pts[i], pts[(i+1)%4], cv::Scalar(0, 0, 255), 3); 
             }
         }
 
@@ -191,11 +191,11 @@ void Contours2Ball(cv::Mat img_result, std::vector<std::vector<cv::Point>> flite
                 pts[1] = (pts[0] + pts[4]) / 2;
                 pts[2] = (pts[3] + pts[5]) / 2;
                     
-                cv::line(img_result, pts[0], pts[4], cv::Scalar(0, 0, 255), 2); 
-                cv::line(img_result, pts[4], pts[5], cv::Scalar(0, 0, 255), 2); 
-                cv::line(img_result, pts[5], pts[3], cv::Scalar(0, 0, 255), 2);
-                cv::line(img_result, pts[3], pts[0], cv::Scalar(0, 0, 255), 2);
-                cv::line(img_result, pts[1], pts[2], cv::Scalar(0, 0, 255), 2); 
+                cv::line(img_result, pts[0], pts[4], cv::Scalar(0, 0, 255), 3); 
+                cv::line(img_result, pts[4], pts[5], cv::Scalar(0, 0, 255), 3); 
+                cv::line(img_result, pts[5], pts[3], cv::Scalar(0, 0, 255), 3);
+                cv::line(img_result, pts[3], pts[0], cv::Scalar(0, 0, 255), 3);
+                cv::line(img_result, pts[1], pts[2], cv::Scalar(0, 0, 255), 3); 
             }
 
             else
@@ -205,11 +205,11 @@ void Contours2Ball(cv::Mat img_result, std::vector<std::vector<cv::Point>> flite
                 pts[2] = (pts[1] + pts[4]) / 2;
                 pts[3] = (pts[0] + pts[5]) / 2;
                     
-                cv::line(img_result, pts[0], pts[1], cv::Scalar(0, 0, 255), 2); 
-                cv::line(img_result, pts[1], pts[4], cv::Scalar(0, 0, 255), 2); 
-                cv::line(img_result, pts[4], pts[5], cv::Scalar(0, 0, 255), 2);
-                cv::line(img_result, pts[5], pts[0], cv::Scalar(0, 0, 255), 2);
-                cv::line(img_result, pts[2], pts[3], cv::Scalar(0, 0, 255), 2); 
+                cv::line(img_result, pts[0], pts[1], cv::Scalar(0, 0, 255), 3); 
+                cv::line(img_result, pts[1], pts[4], cv::Scalar(0, 0, 255), 3); 
+                cv::line(img_result, pts[4], pts[5], cv::Scalar(0, 0, 255), 3);
+                cv::line(img_result, pts[5], pts[0], cv::Scalar(0, 0, 255), 3);
+                cv::line(img_result, pts[2], pts[3], cv::Scalar(0, 0, 255), 3); 
             }
 
         }

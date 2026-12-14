@@ -1,11 +1,15 @@
 # FindBall
 
-### AI使用情况
+## AI使用披露
++ ### Copilot TAB补全  
+  简单补全和实时纠错
++ ### Agent  
+  修改历史commit注释
 
-### 首次运行
+## 首次运行
 ```
-cd ~/FindBBall/build && cmake ..
+cd FindBall/build && cmake ..
 make
 ./main
 ```
-最终结果保存在工程目录的```/result```下，中间产物位于```/test```
+带计数的最终结果在工程```/result```目录下，用于调试的中间产物在```/test```下
