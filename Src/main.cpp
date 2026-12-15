@@ -18,18 +18,13 @@ void Contours2Ball(cv::Mat img_result, std::vector<std::vector<cv::Point>> flite
 
 int main(void)
 {
-    uint8_t Count;
-
-    for (Count=1 ; Count<=5 ; Count++)
+    for (uint8_t Count=1 ; Count<=5 ; Count++)
     {
-        cv::Mat img, img_result;
-        img = cv::imread(std::string(PROJECT_DIR) + "/Picture/" + std::to_string(Count) + ".jpg");
-        img.copyTo(img_result);
+        auto img = cv::imread(std::string(PROJECT_DIR) + "/Picture/" + std::to_string(Count) + ".jpg");
 
         auto result = Img2Result(img, Count);                   // 预处理
         auto contours = Result2Contours(result, Count);         // 提取轮廓
-        Contours2Ball(img_result, contours, Count);             // 条件筛选
-        
+        Contours2Ball(img, contours, Count);                    // 条件筛选
     }
 
     return 0;
@@ -91,7 +86,7 @@ cv::Mat Img2Result(cv::Mat img, uint8_t Count)
                 BLUR_SIZE = SIZE7x7;
                 KERNEL1 = KERNEL5x5;
                 KERNEL2 = KERNEL3x3;
-                canny_low = 13;
+                canny_low = 15;
                 canny_high = 39;
     }
 
@@ -102,9 +97,9 @@ cv::Mat Img2Result(cv::Mat img, uint8_t Count)
     cv::Canny(gray, canny, canny_low, canny_high, 3);               // 提取边缘，用于与HSV提取的前景做差，消除粘连
     cv::dilate(canny, dilation, KERNEL1, cv::Point(-1, -1), 1);
     diff = hsv_green - dilation;
-    cv::morphologyEx(diff, result, cv::MORPH_OPEN, KERNEL2);
+    cv::morphologyEx(diff, result, cv::MORPH_OPEN, KERNEL3x3);
 
-    // 保存各步骤产物，便于调参
+    // 保存各步骤产物
     cv::imwrite(std::string(PROJECT_DIR) + "/test/" + std::to_string(Count) + "hsv过滤" + ".jpg", hsv_green);
     cv::imwrite(std::string(PROJECT_DIR) + "/test/" + std::to_string(Count) + "canny边缘" + ".jpg", canny);
     cv::imwrite(std::string(PROJECT_DIR) + "/test/" + std::to_string(Count) + "边缘膨胀" + ".jpg", dilation);
@@ -140,7 +135,7 @@ std::vector<std::vector<cv::Point>> Result2Contours(cv::Mat result, uint8_t Coun
             break;
         case 5:
             AreaMax = 14000.0;
-            AreaMin = 2000.0;
+            AreaMin = 3000.0;
             break;
     }
 
@@ -163,11 +158,11 @@ void Contours2Ball(cv::Mat img_result, std::vector<std::vector<cv::Point>> flite
     for (int n=0 ; n<fliter_contours.size() ; n++)
     {
         cv::Point2f pts[6];
-        auto Temp = cv::minAreaRect(fliter_contours[n]);
-        Temp.points(pts);
-        double proportion = Temp.size.height<Temp.size.width ?             // 计算长边与短边之比
-                            Temp.size.width/Temp.size.height : 
-                            Temp.size.height/Temp.size.width;
+        auto rect = cv::minAreaRect(fliter_contours[n]);
+        rect.points(pts);
+        double proportion = rect.size.height<rect.size.width ?             // 计算长边与短边之比
+                            rect.size.width/rect.size.height : 
+                            rect.size.height/rect.size.width;
 
         if (proportion > 2.4)                                              // 过于狭长的矩形作为干扰过滤
             continue;
@@ -186,7 +181,7 @@ void Contours2Ball(cv::Mat img_result, std::vector<std::vector<cv::Point>> flite
         {
             BallNum += 2;
 
-            if (Temp.size.height > Temp.size.width)                        // 检查旋转矩形的角点排序类型
+            if (rect.size.height > rect.size.width)                        // 检查旋转矩形的角点排序类型
             {                                                              // 按对应顺序绘制
                 pts[4] = pts[1];
                 pts[5] = pts[2];

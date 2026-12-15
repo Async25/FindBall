@@ -1,0 +1,7 @@
+[
+{
+  "directory": "/home/async25/Desktop/FindBall/build",
+  "command": "/usr/bin/g++ -DPROJECT_DIR=\\\"/home/async25/Desktop/FindBall\\\" -isystem /usr/local/include/opencv4 -g -o CMakeFiles/main.dir/Src/main.cpp.o -c /home/async25/Desktop/FindBall/Src/main.cpp",
+  "file": "/home/async25/Desktop/FindBall/Src/main.cpp"
+}
+]

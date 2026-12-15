@@ -1,15 +1,16 @@
-# FindBall
+# 弹丸识别
 
-## AI使用披露
-+ ### Copilot TAB补全  
-  简单补全和实时纠错
-+ ### Agent  
+## AI使用情况
++ ### Copilot 内联建议  
+  TAB简单补全和纠错
++ ### Agent工具  
   修改历史commit注释
 
 ## 首次运行
 ```
-cd FindBall/build && cmake ..
+cd FindBall/build && cmake..
 make
 ./main
 ```
-带计数的最终结果在工程```/result```目录下，用于调试的中间产物在```/test```下
+带检测框和计数的最终结果图在```/result```  
+为方便调参，```/test```目录下存放了处理的中间产物
